@@ -6,6 +6,15 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Fetch CLI11 for argument parsing
+include(FetchContent)
+FetchContent_Declare(
+    cli11
+    GIT_REPOSITORY https://github.com/CLIUtils/CLI11.git
+    GIT_TAG v2.6.1
+)
+FetchContent_MakeAvailable(cli11)
+
 # Compiler warnings
 if(MSVC)
     add_compile_options(/W4)
@@ -22,15 +31,12 @@ set(SOURCES
 add_executable(temp_converter ${SOURCES})
 
 # Include directories
-target_include_directories(temp_converter PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(temp_converter PRIVATE include)
+
+# Link CLI11
+target_link_libraries(temp_converter PRIVATE CLI11::CLI11)
 
 # Custom targets for convenient build management
-# Clean target (removes build artifacts but keeps CMake cache)
-add_custom_target(clean-all
-    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target clean
-    COMMENT "Cleaning build artifacts..."
-)
-
 # Rebuild target (clean + build)
 add_custom_target(rebuild
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target clean

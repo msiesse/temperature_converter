@@ -31,8 +31,8 @@ cmake -S . -B build -G Ninja
 # Rebuild after code changes
 cmake --build build
 
-# Custom build targets
-cmake --build build --target clean-all   # Clean artifacts, keep CMake cache
+# Build targets
+cmake --build build --target clean       # Clean build artifacts
 cmake --build build --target rebuild     # Clean + rebuild
 
 # Fresh reconfigure (removes cache, CMake 3.24+)
