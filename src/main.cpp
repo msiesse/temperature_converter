@@ -1,6 +1,8 @@
 #include <iostream>
 #include <string>
+#include <exception>
 #include <CLI/CLI.hpp>
+#include "converter.h"
 
 int main(int argc, char** argv) {
     CLI::App app{"Temperature Converter CLI"};
@@ -25,9 +27,15 @@ int main(int argc, char** argv) {
         return app.exit(e);
     }
 
-    // Display parsed values
-    std::cout << "Converting " << value << " degrees " << from
-              << " to " << to << std::endl;
+    // Convert temperature
+    try {
+        double result = convert_temperature(from, to, value);
+        std::cout << value << " degrees " << from << " = "
+                  << result << " degrees " << to << std::endl;
+    } catch (const std::exception &e) {
+        std::cerr << "Error: " << e.what() << std::endl;
+        return 1;
+    }
 
     return 0;
 }
