@@ -46,3 +46,6 @@ temp_converter
 .ninja_log
 build.ninja
 rules.ninja
+
+# Others
+.cache/
