@@ -2,6 +2,7 @@
 #include <stdexcept>
 #include <algorithm>
 #include <cctype>
+#include <_ctype.h>
 
 // Helper function to convert string to uppercase
 std::string to_upper(std::string str) {

@@ -57,6 +57,59 @@ else()
     message(STATUS "include-what-you-use not found")
 endif()
 
+# Find clang-tidy
+find_program(CLANG_TIDY_PATH NAMES clang-tidy)
+
+if(CLANG_TIDY_PATH)
+    message(STATUS "Found clang-tidy: ${CLANG_TIDY_PATH}")
+
+    # Option to enable clang-tidy checking (off by default)
+    option(ENABLE_CLANG_TIDY "Run clang-tidy during compilation" OFF)
+
+    if(ENABLE_CLANG_TIDY)
+        set_property(TARGET temp_converter PROPERTY CXX_CLANG_TIDY ${CLANG_TIDY_PATH})
+        message(STATUS "clang-tidy enabled for temp_converter")
+    endif()
+else()
+    message(STATUS "clang-tidy not found")
+endif()
+
+# Testing setup
+option(BUILD_TESTING "Build tests" ON)
+
+if(BUILD_TESTING)
+    # Fetch Google Test
+    FetchContent_Declare(
+        googletest
+        GIT_REPOSITORY https://github.com/google/googletest.git
+        GIT_TAG v1.14.0
+    )
+    # For Windows: Prevent overriding the parent project's compiler/linker settings
+    set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+    FetchContent_MakeAvailable(googletest)
+
+    # Enable testing
+    enable_testing()
+
+    # Create test executable
+    add_executable(converter_tests
+        tests/converter_test.cpp
+        src/converter.cpp
+    )
+
+    # Link test executable with Google Test and include directories
+    target_link_libraries(converter_tests
+        PRIVATE
+        GTest::gtest_main
+    )
+
+    target_include_directories(converter_tests PRIVATE include)
+
+    # Discover tests for CTest
+    include(GoogleTest)
+    gtest_discover_tests(converter_tests)
+endif()
+
 # Custom targets for convenient build management
 # Rebuild target (clean + build)
 add_custom_target(rebuild
